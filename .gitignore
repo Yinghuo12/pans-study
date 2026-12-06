@@ -1,5 +1,5 @@
-# build 构建目录，全部忽略
-build/
-
-# 二进制文件
-bin/
+build 
+bin
+lib
+[Bb]uild
+third_party/output

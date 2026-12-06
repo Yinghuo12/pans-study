@@ -197,3 +197,27 @@ private:
 - `Singleton<T>` 只是一个工具包装，我们永远不打算创建 `Singleton<A>` 对象，所以构造直接 `delete`，全部放 `private`。
 - `A` 的构造私有，友元给 `Singleton<A>`，于是只有 `Instance()` 里面的 `static T instance` 可以构造 A；外部不能构造 A。
 - 不需要析构函数，构造函数删除了，意味着无法构造出 `Singleton<T>` 实例，也就不存在析构这个对象的机会，析构函数是否删除基本不影响；
+
+## 19节课 CMake管理第三方库
+~~~bash
+# yaml-cpp
+git submodule add -b master https://github.com/jbeder/yaml-cpp.git third_party/yaml-cpp
+
+# abseil-cpp
+git submodule add -b master https://github.com/abseil/abseil-cpp.git third_party/abseil-cpp
+
+# protobuf
+git submodule add -b main https://github.com/protocolbuffers/protobuf.git third_party/protobuf
+
+# rapidjson
+git submodule add -b master https://github.com/Tencent/rapidjson.git third_party/rapidjson
+
+# tinyxml2
+git submodule add -b master https://github.com/leethomason/tinyxml2.git third_party/tinyxml2
+
+# kcp
+git submodule add -b master https://github.com/skywind3000/kcp.git third_party/kcp
+
+# zlib
+git submodule add -b master https://github.com/madler/zlib.git third_party/zlib
+~~~

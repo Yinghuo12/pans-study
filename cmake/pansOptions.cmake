@@ -7,6 +7,7 @@ target_compile_options(pans_options INTERFACE
         -Wextra          # 额外警告（比 -Wall 更严格）
         -Wpedantic       # 严格遵循标准
         -fno-strict-aliasing
+        -Wno-builtin-macro-redefined # 消除__FILE__重定义告警
     >
 )
 
