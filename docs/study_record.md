@@ -221,3 +221,10 @@ git submodule add -b master https://github.com/skywind3000/kcp.git third_party/k
 # zlib
 git submodule add -b master https://github.com/madler/zlib.git third_party/zlib
 ~~~
+## 23节课 获取运行时函数调用堆栈
+~~~bash
+## 测试
+cmake .. -DCMAKE_BUILD_TYPE=Debug          # 标准 assert 生效，断言命中直接 abort
+cmake .. -DCMAKE_BUILD_TYPE=Release        # NDEBUG，标准 assert 被关闭，走软断言控制流继续跑
+cmake .. -DCMAKE_BUILD_TYPE=RelWithDebInfo # NDEBUG、带调试符号，关闭标准 assert，适合线上环境拿到栈并解析行号
+~~~
