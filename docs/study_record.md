@@ -228,3 +228,80 @@ cmake .. -DCMAKE_BUILD_TYPE=Debug          # 标准 assert 生效，断言命中
 cmake .. -DCMAKE_BUILD_TYPE=Release        # NDEBUG，标准 assert 被关闭，走软断言控制流继续跑
 cmake .. -DCMAKE_BUILD_TYPE=RelWithDebInfo # NDEBUG、带调试符号，关闭标准 assert，适合线上环境拿到栈并解析行号
 ~~~
+
+## 27节课 配置模块-常见类型与YAML Node相互转换
+~~~cpp
+// convert.h
+
+// 模板偏特化
+emplate <typename T, typename A>
+class ConfigConvert<std::vector<T, A>> : public detail::SequenceConvert<std::vector<T, A>> {};
+
+template <typename T, typename A>
+class ConfigConvert<std::list<T, A>> : public detail::SequenceConvert<std::list<T, A>> {};
+
+template <typename T, typename C, typename A>
+class ConfigConvert<std::set<T, C, A>> : public detail::SequenceConvert<std::set<T, C, A>> {};
+
+template <typename T, typename H, typename E, typename A>
+class ConfigConvert<std::unordered_set<T, H, E, A>> : public detail::SequenceConvert<std::unordered_set<T, H, E, A>> {};
+
+template <typename T, typename C, typename A>
+class ConfigConvert<std::map<std::string, T, C, A>> : public detail::StringMapConvert<std::map<std::string, T, C, A>> {};
+
+template <typename T, typename H, typename E, typename A>
+class ConfigConvert<std::unordered_map<std::string, T, H, E, A>> : public detail::StringMapConvert<std::unordered_map<std::string, T, H, E, A>> {};
+~~~
+
+- `vector<T, A>`：`T` 元素，`A` 分配器
+- `list<T, A>`：`T` 元素，`A` 分配器
+- `set<T, C, A>`：`T` 元素，`C` 比较器，`A` 分配器
+- `unordered_set<T, H, E, A>`：`T` 元素，`H` 哈希，`E` 判等，`A` 分配器
+- `map<std::string, T, C, A>`：Key 固定 `std::string`，`T` 是值，`C` 比较器，`A` 分配器
+- `unordered_map<std::string, T, H, E, A>`：Key 固定 `std::string`，`T` 是值，`H` 哈希，`E` 判等，`A` 分配器。
+
+
+
+~~~cpp
+// 标准容器的标准模板签名
+
+// vector
+template<class T, class Allocator = std::allocator<T>>
+class vector;
+
+// list
+template<class T, class Allocator = std::allocator<T>>
+class list;
+
+// set
+template<class T, class Compare = std::less<T>, class Allocator = std::allocator<T>>
+class set;
+
+// unordered_set
+template<
+    class T,
+    class Hash = std::hash<T>,
+    class KeyEqual = std::equal_to<T>,
+    class Allocator = std::allocator<T>
+>
+class unordered_set;
+
+// map
+template<
+    class Key,
+    class T,
+    class Compare = std::less<Key>,
+    class Allocator = std::allocator<std::pair<const Key, T>>
+>
+class map;
+
+// unordered_map
+template<
+    class Key,
+    class T,
+    class Hash = std::hash<Key>,
+    class KeyEqual = std::equal_to<Key>,
+    class Allocator = std::allocator<std::pair<const Key, T>>
+>
+class unordered_map;
+~~~
