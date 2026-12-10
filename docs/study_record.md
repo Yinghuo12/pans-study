@@ -305,3 +305,38 @@ template<
 >
 class unordered_map;
 ~~~
+
+## 34节课 科学接入boost协程库
+官网：https://www.boost.org/
+~~~bash
+# 1. 下载
+wget https://archives.boost.io/release/1.92.0/source/boost_1_92_0.tar.gz
+
+# 2. 解压
+tar -zxvf boost_1_92_0.tar.gz
+
+# 3. 配置
+cd boost_1_92_0
+./bootstrap.sh
+
+# 4. 编译bcp
+./b2 tools/bcp
+
+# 5. 添加到third_party
+cd /home/yinghuo/code/proj/pans/third_party
+mkdir boost_1_92_0
+
+cd /home/yinghuo/code/proj/pans/boost_1_92_0
+
+dist/bin/bcp \
+--boost=/home/yinghuo/code/proj/pans/boost_1_92_0 \
+boost/context/fiber.hpp \
+boost/context/detail/exception.hpp \
+boost/context/fixedsize_stack.hpp \
+boost/context/protected_fixedsize_stack.hpp \
+boost/context/stack_traits.hpp \
+/home/yinghuo/code/proj/pans/third_party/boost_1_92_0
+
+cp LICENSE_1_0.txt /home/yinghuo/code/proj/pans/third_party/boost_1_92_0
+~~~
+
