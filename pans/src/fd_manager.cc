@@ -4,6 +4,7 @@
 #include <sys/stat.h>
 
 #include <pans/fd_manager.h>
+#include <pans/hook.h>
 
 namespace pans {
 
@@ -22,7 +23,8 @@ void FdCtx::initialize() noexcept {
     if (!m_socket) {
         return;
     }
-    const int flags = fcntl(m_fd, F_GETFL, 0);
+    // const int flags = fcntl(m_fd, F_GETFL, 0);
+    const int flags = fcntl_f(m_fd, F_GETFL, 0);
     if (flags < 0) {
         m_initialized = false;
         m_socket = false;
@@ -30,7 +32,8 @@ void FdCtx::initialize() noexcept {
     }
     const bool nonblocking = (flags & O_NONBLOCK) != 0;
     m_userNonBlock.store(nonblocking, std::memory_order_relaxed);
-    if (!nonblocking && fcntl(m_fd, F_SETFL, flags | O_NONBLOCK) != 0) {
+    // if (!nonblocking && fcntl(m_fd, F_SETFL, flags | O_NONBLOCK) != 0) {
+    if (!nonblocking && fcntl_f(m_fd, F_SETFL, flags | O_NONBLOCK) != 0) {
         m_initialized = false;
         m_socket = false;
         return;

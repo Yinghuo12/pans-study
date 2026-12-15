@@ -340,3 +340,86 @@ boost/context/stack_traits.hpp \
 cp LICENSE_1_0.txt /home/yinghuo/code/proj/pans/third_party/boost_1_92_0
 ~~~
 
+## 57节课 系统函数hook
+~~~cpp
+#define HOOK_FUN(XX) \
+    XX(sleep)       \
+    XX(usleep)      \
+    XX(nanosleep)   \
+    XX(socket)      \
+    XX(socketpair)  \
+    XX(connect)     \
+    XX(accept)      \
+    XX(read)        \
+    XX(readv)       \
+    XX(recv)        \
+    XX(recvfrom)    \
+    XX(recvmsg)     \
+    XX(recvmmsg)    \
+    XX(write)       \
+    XX(writev)      \
+    XX(send)        \
+    XX(sendto)      \
+    XX(sendmsg)     \
+    XX(close)       \
+    XX(fcntl)       \
+    XX(ioctl)       \
+    XX(getsockopt)  \
+    XX(setsockopt)
+// ......
+
+__attribute__((constructor(101))) void hook_init() noexcept {
+    static std::once_flag once;
+    try {
+        std::call_once(once, []() {
+#define XX(name) \
+            name ## _f = reinterpret_cast<name ## _fun>(dlsym(RTLD_NEXT, #name)); \
+            if(name ## _f == nullptr) std::abort();
+            HOOK_FUN(XX)
+#undef XX
+        });
+    } catch(...) {
+        std::abort();
+    }
+}
+~~~
+1. `__attribute__((constructor(101)))` 是 `GCC` 和 `Clang` 编译器提供的程序启动初始化机制。此段表示编译器会把 `hook_init` 函数的地址注册到 `.init_array` 的代码段中，在main函数之前执行，并且优先级为101(数字越小优先级越高)。
+
+2. `std::call_once` 是 `C++11` 提供的线程安全机制，保证 `once` 只执行一次，防止多线程同时执行 `hook_init` 函数。
+
+以上函数展开如下：
+~~~cpp
+__attribute__((constructor(101))) void hook_init() noexcept {
+    static std::once_flag once;
+    try {
+        std::call_once(once, []() {
+            sleep_f = reinterpret_cast<sleep_fun>(dlsym(RTLD_NEXT, "sleep"));
+            if(sleep_f == nullptr) std::abort();
+            usleep_f = reinterpret_cast<usleep_fun>(dlsym(RTLD_NEXT, "usleep"));
+            if(usleep_f == nullptr) std::abort();
+            nanosleep_f = reinterpret_cast<nanosleep_fun>(dlsym(RTLD_NEXT, "nanosleep"));
+            if(nanosleep_f == nullptr) std::abort();
+            socket_f = reinterpret_cast<socket_fun>(dlsym(RTLD_NEXT, "socket"));
+            if(socket_f == nullptr) std::abort();...
+        });
+    } catch(...) {
+        std::abort();
+    }
+}
+~~~
+- `__attribute__((constructor))` 是什么？
+
+    这是 GCC/Clang 编译器扩展，不是标准 C/C++ 语法。它告诉编译器：“生成初始化代码，在 `main()` 之前自动调用这个函数”。
+
+- `__attribute__((constructor(101)))` 里的 101 是什么？
+
+    这是构造函数优先级的保留范围约定。GCC/Clang 的优先级划分如下：
+    0~100：保留给编译器和系统库使用：动态连接器、C/C++ 运行库、其它编译器基础设施
+
+    101~65535：用户代码的安全区间。
+
+    如果没有指定，默认优先级是 65535，编译器随机排。
+
+- `dlsym`是什么? 
+
+    从接下来的elf模块中查找符号，并返回其地址。`RTLD_NEXT` 表示查找下一个模块，即系统库的符号（linux中可执行文件的格式是elf，一个进程可以有多个elf模块，比如说一个so动态库就是一个独立的elf模块，而一个可执行文件也是一个elf模块。`dlsym` 函数用来跳过当前模块，查找下一个模块的符号）。后面通过`reinterpret_cast` 转换为函数指针类型并赋值给自定义函数指针变量。

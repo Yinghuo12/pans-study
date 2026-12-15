@@ -3,7 +3,7 @@
 
 #include <chrono>
 
-#include <pans/macros.h>
+#include <pans/types.h>
 #include <pans/export.h>
 
 namespace pans {
